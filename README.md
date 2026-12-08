@@ -33,8 +33,8 @@ Navegador (http://localhost:8080)
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone <URL-DE-TU-REPOSITORIO-GITHUB>
-   cd s6-proyecto-devops
+   git clone https://github.com/Palmera99/DevopsUnidad2.git
+   cd DevopsUnidad2
    ```
 
 2. **Configurar variables de entorno locales (sin versionar secretos):**

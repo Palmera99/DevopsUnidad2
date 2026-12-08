@@ -101,20 +101,24 @@ jobs:
           docker build -t catalogo-frontend:ci ./frontend
 
       - name: Escanear imagen catalogo-api con Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "catalogo-api:ci"
-          format: "table"
-          exit-code: "0"
-          severity: "CRITICAL,HIGH"
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --format table \
+            --exit-code 0 \
+            --severity CRITICAL,HIGH \
+            catalogo-api:ci
 
       - name: Escanear imagen catalogo-frontend con Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "catalogo-frontend:ci"
-          format: "table"
-          exit-code: "0"
-          severity: "CRITICAL,HIGH"
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --format table \
+            --exit-code 0 \
+            --severity CRITICAL,HIGH \
+            catalogo-frontend:ci
 
   # ----------------------------------------------------------------------------
   # Job 4: Despliegue controlado simulado (sin publicación en servidores externos)

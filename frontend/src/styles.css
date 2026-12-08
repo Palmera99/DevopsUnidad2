@@ -1,0 +1,244 @@
+:root {
+  --primary: #00787a;
+  --primary-dark: #005558;
+  --accent: #009ea3;
+  --bg: #f4f8f9;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #64748b;
+  --border: #dce7e9;
+  --ok-bg: #def7ec;
+  --ok-text: #03543f;
+  --err-bg: #fde8e8;
+  --err-text: #9b1c1c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+  width: 100%;
+}
+
+.topbar {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #ffffff;
+  padding: 22px 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.topbar h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  opacity: 0.88;
+  margin-top: 4px;
+}
+
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.health-badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.health-badge.error {
+  background: var(--err-bg);
+  color: var(--err-text);
+}
+
+.health-badge .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+main {
+  flex: 1;
+  padding: 24px 0 40px;
+}
+
+.controls-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 2fr 1.2fr auto;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+.control-group input,
+.control-group select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.control-actions button {
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 11px 16px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control-actions button:hover {
+  background: var(--primary-dark);
+}
+
+.status-strip {
+  background: #eaf4f5;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.88rem;
+  margin-bottom: 20px;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.doc-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-code {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: #e6f5f6;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.doc-category {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1e429f;
+  background: #e1effe;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.doc-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.doc-summary {
+  font-size: 0.9rem;
+  color: var(--muted);
+  flex: 1;
+}
+
+.doc-meta {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.version-pill {
+  font-weight: 700;
+  color: var(--ok-text);
+  background: var(--ok-bg);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.footer {
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .controls-card {
+    grid-template-columns: 1fr;
+  }
+}

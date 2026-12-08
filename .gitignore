@@ -1,0 +1,21 @@
+# Variables de entorno reales (nunca versionar secretos ni credenciales)
+.env
+.env.local
+.env.*.local
+
+# Artefactos y cachés de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Registros temporales y archivos del sistema operativo
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuraciones locales de IDE
+.vscode/
+.idea/

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Documentos Administrativos | DevOps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Portal Centralizado de Documentos Administrativos</h1>
+        <p class="subtitle">Solución DevOps Local &bull; Nginx + Python Flask vía Docker Compose</p>
+      </div>
+      <div id="health-badge" class="health-badge checking">
+        <span class="dot"></span>
+        <span id="health-text">Verificando API...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-card">
+      <div class="control-group">
+        <label for="search-input">Buscar documento</label>
+        <input id="search-input" type="text" placeholder="Ej.: DOC-PRO-014, compras, seguridad..." />
+      </div>
+      <div class="control-group">
+        <label for="category-select">Filtrar por categoría</label>
+        <select id="category-select">
+          <option value="todas">Todas las categorías</option>
+        </select>
+      </div>
+      <div class="control-actions">
+        <button id="refresh-btn" type="button">Actualizar estado y catálogo</button>
+      </div>
+    </section>
+
+    <section class="status-strip">
+      <div><strong>Documentos mostrados:</strong> <span id="doc-count">0</span></div>
+      <div><strong>Servicio API:</strong> <span id="api-service-name">-</span></div>
+      <div><strong>Última verificación:</strong> <span id="last-check">-</span></div>
+    </section>
+
+    <section id="docs-grid" class="docs-grid">
+      <p class="loading-msg">Cargando catálogo desde la API interna...</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Evaluación Unidad 2 — DevOps (IACC 2026) &bull; Comunicación interna: <code>frontend (Nginx) &rarr; api:5000 (Flask)</code>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

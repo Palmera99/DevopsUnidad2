@@ -1,0 +1,141 @@
+name: CI/CD Pipeline - Catálogo de Documentos DevOps
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Validación de Docker Compose y pruebas unitarias de la API
+  # ----------------------------------------------------------------------------
+  validate-and-unit-test:
+    name: Validación Compose y Pruebas Unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxis y estructura de compose.yaml
+        run: docker compose -f compose.yaml config -q
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias de la API y pruebas
+        run: pip install -r api/requirements.txt
+
+      - name: Ejecutar pruebas unitarias con pytest (/health y /api/documentos)
+        run: pytest -v api/tests/test_api.py
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Build de imágenes y pruebas de integración en entorno simulado
+  # ----------------------------------------------------------------------------
+  build-and-integration-test:
+    name: Build y Pruebas de Integración Docker Compose
+    runs-on: ubuntu-latest
+    needs: validate-and-unit-test
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imágenes de frontend y api
+        run: docker compose -f compose.yaml build
+
+      - name: Levantar stack en entorno simulado
+        run: docker compose -f compose.yaml up -d
+
+      - name: Esperar a que los servicios alcancen estado healthy
+        run: |
+          for i in $(seq 1 20); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' catalogo-api 2>/dev/null || echo "starting")
+            echo "Intento $i - Estado catalogo-api: $STATUS"
+            if [ "$STATUS" = "healthy" ]; then
+              break
+            fi
+            sleep 3
+          done
+          docker compose -f compose.yaml ps
+
+      - name: Verificar interfaz frontend (http://localhost:8080/)
+        run: curl -fsS http://localhost:8080/ | grep -q "Portal Centralizado de Documentos"
+
+      - name: Verificar endpoint /health a través de Nginx -> api:5000
+        run: |
+          RESPONSE=$(curl -fsS http://localhost:8080/health)
+          echo "Respuesta /health: $RESPONSE"
+          echo "$RESPONSE" | grep -q '"status":"ok"' || echo "$RESPONSE" | grep -q '"status": "ok"'
+
+      - name: Verificar endpoint contextual /api/documentos a través de Nginx -> api:5000
+        run: |
+          RESPONSE=$(curl -fsS http://localhost:8080/api/documentos)
+          echo "Respuesta /api/documentos: $RESPONSE"
+          echo "$RESPONSE" | grep -q "DOC-ADM-001"
+
+      - name: Revisar logs y detener entorno simulado de forma ordenada
+        if: always()
+        run: |
+          docker compose -f compose.yaml logs --tail=30
+          docker compose -f compose.yaml down -v
+
+  # ----------------------------------------------------------------------------
+  # Job 3 (Práctica DevSecOps complementaria): Escaneo de vulnerabilidades
+  # ----------------------------------------------------------------------------
+  security-scan:
+    name: Escaneo de Vulnerabilidades de Imágenes (Trivy)
+    runs-on: ubuntu-latest
+    needs: build-and-integration-test
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imágenes locales para análisis de seguridad
+        run: |
+          docker build -t catalogo-api:ci ./api
+          docker build -t catalogo-frontend:ci ./frontend
+
+      - name: Escanear imagen catalogo-api con Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "catalogo-api:ci"
+          format: "table"
+          exit-code: "0"
+          severity: "CRITICAL,HIGH"
+
+      - name: Escanear imagen catalogo-frontend con Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "catalogo-frontend:ci"
+          format: "table"
+          exit-code: "0"
+          severity: "CRITICAL,HIGH"
+
+  # ----------------------------------------------------------------------------
+  # Job 4: Despliegue controlado simulado (sin publicación en servidores externos)
+  # ----------------------------------------------------------------------------
+  simulated-deploy:
+    name: Deploy Simulado Controlado
+    runs-on: ubuntu-latest
+    needs: [build-and-integration-test, security-scan]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Ejecutar procedimiento de despliegue simulado
+        run: |
+          echo "============================================================"
+          echo "  INICIO DE DESPLIEGUE SIMULADO (SIN SERVIDOR EXTERNO)"
+          echo "============================================================"
+          echo "Commit verificado : ${{ github.sha }}"
+          echo "Rama objetivo     : ${{ github.ref_name }}"
+          echo "1) Verificación previa: docker compose -f compose.yaml config -q"
+          echo "2) Construcción/actualización: docker compose -f compose.yaml up -d --build"
+          echo "3) Validación post-despliegue: docker compose ps && curl -f http://localhost:8080/health"
+          echo "4) Plan de rollback: docker compose down && git checkout <tag-anterior> && docker compose up -d --build"
+          echo "============================================================"
+          echo "  DESPLIEGUE SIMULADO COMPLETADO SATISFACTORIAMENTE"
+          echo "============================================================"
